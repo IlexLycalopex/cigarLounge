@@ -1,0 +1,74 @@
+---
+import Base from '../layouts/Base.astro';
+import CigarCard from '../components/CigarCard.astro';
+import {
+  loadHumidor,
+  facetValues,
+  spendSummary,
+  restingDays,
+  formatDuration,
+  formatGBP,
+} from '../lib/cigars';
+
+const humidor = await loadHumidor();
+const brands = facetValues(humidor, 'brand');
+const spend = spendSummary(humidor);
+
+// Longest-resting first, so the head of the list is the oldest.
+const oldest = humidor[0] ? restingDays(humidor[0]) : null;
+---
+<Base
+  title="Humidor — Cigar Journey"
+  description="Cigars waiting to be smoked."
+>
+  <header class="page-header">
+    <h1>Humidor</h1>
+    <p class="subtitle">Waiting their turn.</p>
+  </header>
+
+  {humidor.length === 0 ? (
+    <p class="empty-state">
+      The humidor is empty. Run <code>npm run new-entry</code> and choose
+      <em>add to humidor</em> to put something in it.
+    </p>
+  ) : (
+    <>
+      <div class="stats-strip">
+        <div class="stat">
+          <span class="stat__value">{humidor.length}</span>
+          <span class="stat__label">Resting</span>
+        </div>
+        <div class="stat">
+          <span class="stat__value">{brands.length}</span>
+          <span class="stat__label">Brands</span>
+        </div>
+        {oldest !== null && (
+          <div class="stat">
+            <span class="stat__value">{formatDuration(oldest)}</span>
+            <span class="stat__label">Longest rest</span>
+          </div>
+        )}
+        {spend.counted > 0 && (
+          <div class="stat">
+            <span class="stat__value">{spend.approximate ? '~' : ''}{formatGBP(spend.total)}</span>
+            <span class="stat__label">Tied up</span>
+          </div>
+        )}
+      </div>
+
+      <div class="cigar-grid">
+        {humidor.map((cigar) => <CigarCard cigar={cigar} />)}
+      </div>
+
+      <p class="panel__note humidor__hint">
+        Smoked one? <code>npm run smoke</code> moves it across to the log.
+      </p>
+    </>
+  )}
+</Base>
+
+<style>
+  .humidor__hint { padding-bottom: 2rem; }
+  .humidor__hint code { font-family: var(--mono); color: var(--accent); }
+  .empty-state code { font-family: var(--mono); }
+</style>

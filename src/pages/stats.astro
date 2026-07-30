@@ -2,7 +2,8 @@
 import Base from '../layouts/Base.astro';
 import StarRating from '../components/StarRating.astro';
 import {
-  loadCigars,
+  loadSmoked,
+  loadHumidor,
   brandStats,
   ratingDistribution,
   spendSummary,
@@ -12,7 +13,11 @@ import {
   url,
 } from '../lib/cigars';
 
-const cigars = await loadCigars();
+// Stats describe what's been smoked. The humidor is stock, not history —
+// it gets a count and its own tied-up spend, nothing more.
+const cigars = await loadSmoked();
+const humidor = await loadHumidor();
+const humidorSpend = spendSummary(humidor);
 
 const ratedCigars = rated(cigars);
 const averageRating = mean(ratedCigars.map((c) => c.data.rating!));
@@ -63,6 +68,12 @@ const best = [...ratedCigars].sort((a, b) => b.data.rating! - a.data.rating!)[0]
           <span class="stat__value">{brands.length}</span>
           <span class="stat__label">Brands tried</span>
         </div>
+        {humidor.length > 0 && (
+          <a class="stat stat--link" href={url('humidor/')}>
+            <span class="stat__value">{humidor.length}</span>
+            <span class="stat__label">In the humidor</span>
+          </a>
+        )}
         {spend.counted > 0 && (
           <>
             <div class="stat">
@@ -86,6 +97,14 @@ const best = [...ratedCigars].sort((a, b) => b.data.rating! - a.data.rating!)[0]
             <>Spend covers the {spend.counted} with a price recorded. </>
           )}
           {spend.approximate && <>Some prices are bands or estimates, so totals are approximate.</>}
+        </p>
+      )}
+
+      {humidorSpend.counted > 0 && (
+        <p class="panel__note">
+          A further {humidorSpend.approximate ? '~' : ''}{formatGBP(humidorSpend.total)} is tied up
+          in the {humidor.length} {humidor.length === 1 ? 'cigar' : 'cigars'} still resting in the
+          humidor — not counted above.
         </p>
       )}
 
@@ -186,6 +205,9 @@ const best = [...ratedCigars].sort((a, b) => b.data.rating! - a.data.rating!)[0]
   .panel--highlight { margin-bottom: 2rem; }
 
   .unrated { color: var(--text-faint); }
+
+  .stat--link { transition: color var(--transition); }
+  .stat--link:hover .stat__label { color: var(--accent); }
 
   .highlight {
     display: flex;

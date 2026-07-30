@@ -1,15 +1,18 @@
 ---
-import SiteNav from '../components/SiteNav.astro';
+import SiteNav, { type Section } from '../components/SiteNav.astro';
 import { url } from '../lib/cigars';
 
 interface Props {
   title: string;
   description?: string;
+  /** Overrides the nav's path-based guess — entry pages need this. */
+  section?: Section;
 }
 
 const {
   title,
   description = 'A personal cigar journey — what was smoked, where, and how it went.',
+  section,
 } = Astro.props;
 ---
 <!doctype html>
@@ -31,7 +34,7 @@ const {
 </head>
 <body>
   <a href="#main-content" class="skip-to-content">Skip to content</a>
-  <SiteNav currentPath={Astro.url.pathname} />
+  <SiteNav currentPath={Astro.url.pathname} section={section} />
   <main class="container" id="main-content">
     <slot />
   </main>

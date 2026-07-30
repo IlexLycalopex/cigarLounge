@@ -1,24 +1,49 @@
 ---
 import StarRating from './StarRating.astro';
 import StrengthChip from './StrengthChip.astro';
-import { formatDate, photoUrl, url, type Cigar } from '../lib/cigars';
+import {
+  formatDate,
+  formatDuration,
+  photoUrl,
+  restingDays,
+  url,
+  type Cigar,
+} from '../lib/cigars';
 
 interface Props {
   cigar: Cigar;
 }
 
 const { cigar } = Astro.props;
-const { name, brand, vitola, wrapper, strength, boughtAt, smokedAt, dateSmoked, rating, photo } =
-  cigar.data;
+const {
+  status,
+  name,
+  brand,
+  vitola,
+  wrapper,
+  strength,
+  boughtAt,
+  smokedAt,
+  dateAcquired,
+  dateSmoked,
+  rating,
+  photo,
+} = cigar.data;
 
 const spec = [vitola, wrapper].filter(Boolean).join(' · ');
+const inHumidor = status === 'humidor';
+
+// The date each view sorts and filters on: when it was smoked, or when it
+// went into the humidor.
+const sortDate = inHumidor ? dateAcquired : dateSmoked;
+const resting = inHumidor ? restingDays(cigar) : null;
 ---
 <article
   class="cigar-card"
   data-brand={brand}
   data-bought-at={boughtAt}
   data-smoked-at={smokedAt}
-  data-date={dateSmoked.toISOString().slice(0, 10)}
+  data-date={sortDate?.toISOString().slice(0, 10) ?? ''}
   data-rating={rating ?? ''}
   data-name={name}
 >
@@ -35,7 +60,11 @@ const spec = [vitola, wrapper].filter(Boolean).join(' · ');
       <p class="cigar-card__spec">{spec}</p>
 
       <div class="cigar-card__rating">
-        {rating !== undefined ? (
+        {inHumidor ? (
+          <span class="cigar-card__resting">
+            {resting !== null ? `Resting ${formatDuration(resting)}` : 'In the humidor'}
+          </span>
+        ) : rating !== undefined ? (
           <StarRating rating={rating} size="0.95rem" showValue />
         ) : (
           <span class="cigar-card__unrated">Unrated</span>
@@ -43,7 +72,11 @@ const spec = [vitola, wrapper].filter(Boolean).join(' · ');
       </div>
 
       <div class="cigar-card__footer">
-        <time datetime={dateSmoked.toISOString()}>{formatDate(dateSmoked)}</time>
+        {sortDate ? (
+          <time datetime={sortDate.toISOString()}>
+            {inHumidor ? 'Acquired ' : ''}{formatDate(sortDate)}
+          </time>
+        ) : <span />}
         {strength && <StrengthChip strength={strength} />}
       </div>
     </div>
@@ -122,6 +155,13 @@ const spec = [vitola, wrapper].filter(Boolean).join(' · ');
     font-size: 0.78rem;
     color: var(--text-faint);
     font-style: italic;
+  }
+
+  .cigar-card__resting {
+    font-size: 0.78rem;
+    font-family: var(--mono);
+    color: var(--accent-humidor);
+    letter-spacing: 0.02em;
   }
 
   .cigar-card__footer {

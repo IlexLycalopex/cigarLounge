@@ -2,9 +2,11 @@
 import Base from '../layouts/Base.astro';
 import CigarCard from '../components/CigarCard.astro';
 import FilterBar from '../components/FilterBar.astro';
-import { loadCigars, facetValues, mean, rated } from '../lib/cigars';
+import { loadSmoked, loadHumidor, facetValues, mean, rated, url } from '../lib/cigars';
 
-const cigars = await loadCigars();
+// The log is the smoking history; the humidor lives on its own page.
+const cigars = await loadSmoked();
+const humidorCount = (await loadHumidor()).length;
 const brands = facetValues(cigars, 'brand');
 const vendors = facetValues(cigars, 'boughtAt');
 const venues = facetValues(cigars, 'smokedAt');
@@ -41,6 +43,12 @@ const lastSmoked = cigars[0]?.data.dateSmoked;
           <span class="stat__label">Last smoke</span>
         </div>
       )}
+      {humidorCount > 0 && (
+        <a class="stat stat--link" href={url('humidor/')}>
+          <span class="stat__value">{humidorCount}</span>
+          <span class="stat__label">In the humidor</span>
+        </a>
+      )}
     </div>
   )}
 
@@ -53,7 +61,16 @@ const lastSmoked = cigars[0]?.data.dateSmoked;
     </>
   ) : (
     <p class="empty-state">
-      Nothing logged yet. Run <code>npm run new-entry</code> to add the first cigar.
+      Nothing smoked yet. Run <code>npm run new-entry</code> to log the first cigar
+      {humidorCount > 0 && (
+        <>, or <a href={url('humidor/')}>pick one from the humidor</a></>
+      )}.
     </p>
   )}
 </Base>
+
+<style>
+  .stat--link { transition: color var(--transition); }
+  .stat--link:hover .stat__label { color: var(--accent); }
+  .empty-state a { color: var(--accent); text-decoration: underline; }
+</style>

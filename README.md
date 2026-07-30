@@ -23,6 +23,29 @@ npm run dev        # http://localhost:4321/cigarLounge/
 | `npm run preview` | Serve the built site locally |
 | `npm run check` | Type-check the Astro/TS sources |
 | `npm run new-entry` | Interactive prompt that writes a new entry file |
+| `npm run smoke` | Move a cigar from the humidor into the log |
+
+## Humidor and log
+
+Every entry has a `status`: `humidor` (bought, not yet smoked) or `smoked` (in the log).
+Three things you can do:
+
+```bash
+npm run new-entry   # → "One I smoked"        adds straight to the log
+npm run new-entry   # → "One for the humidor" adds to the collection
+npm run smoke       # picks from the humidor and moves it into the log
+```
+
+`npm run smoke` rewrites the entry **in place** — same file, same URL. It flips `status`
+to `smoked`, adds `dateSmoked` and whatever else you give it, and swaps the
+`Not smoked yet.` body for the tasting-notes placeholder (anything you've already written
+there is left alone). The cigar keeps one record from purchase to ash, and git shows the
+whole journey as edits to a single file.
+
+The **Log** page shows smoked cigars; the **Humidor** page shows what's resting, longest
+first, with how long each has been in there. Stats describe smoked cigars only — the
+humidor gets a count and its own "tied up" spend, kept out of the totals so buying
+something doesn't inflate what you've actually smoked.
 
 ## Adding a cigar
 
@@ -30,16 +53,17 @@ npm run dev        # http://localhost:4321/cigarLounge/
 npm run new-entry
 ```
 
-It asks for each field, then writes `src/content/cigars/YYYY-MM-DD-slug.md` with the
-frontmatter filled in and a `Tasting notes go here.` placeholder in the body. Open the
-file, replace the placeholder with the actual notes, commit, push — the deploy runs
-itself.
+It asks whether the cigar is smoked or for the humidor, then for each field, and writes
+`src/content/cigars/YYYY-MM-DD-slug.md` with the frontmatter filled in and a placeholder
+body. Open the file, replace the placeholder with the actual notes, commit, push — the
+deploy runs itself.
 
 Writing the file by hand works just as well. The frontmatter schema lives in
 `src/content.config.ts`:
 
 ```yaml
 ---
+status: smoked                        # smoked (default) | humidor
 name: "Epicure No. 2"                 # required
 brand: "Hoyo de Monterrey"            # required
 vitola: "Robusto"                     # required
@@ -50,7 +74,8 @@ country: "Cuba"                       # optional
 strength: medium                      # optional — mild | medium | full
 boughtAt: "Sautter, Mayfair"          # optional — shop or vendor
 smokedAt: "No. 6 Cavendish, London"   # optional — where you smoked it
-dateSmoked: 2026-02-07                # required — YYYY-MM-DD
+dateAcquired: 2026-01-18              # optional — when it went in the humidor
+dateSmoked: 2026-02-07                # required when status is smoked
 pricePaid: ">£40"                     # optional — free text, see below
 rating: 4.5                           # optional — 0 to 5, half steps
 pairing: "Four Roses Bourbon"         # optional
@@ -64,8 +89,10 @@ Tasting notes go here, as markdown. Paragraphs, lists and links all render.
 The build fails loudly if an entry doesn't match the schema, so a typo can't reach the
 deployed site.
 
-Only `name`, `brand`, `vitola` and `dateSmoked` are required — log the cigar first,
-fill in the spec when you know it.
+Only `name`, `brand` and `vitola` are always required — log the cigar first, fill in the
+spec when you know it. A `smoked` entry additionally needs `dateSmoked`; the build
+rejects a `humidor` entry that has one, a `smoked` entry that doesn't, and a
+`dateAcquired` later than its `dateSmoked`.
 
 ### Locations
 
@@ -101,6 +128,12 @@ without a photo render as a compact text card with no dead space.
 `YYYY-MM-DD-slug.md`. The filename stem is the URL slug, which is why the date stays in
 it: smoke the same cigar twice and the two entries still get distinct URLs.
 
+The date is whenever the record started — acquired for a humidor entry, smoked for one
+logged directly. `npm run smoke` deliberately doesn't rename the file, so a cigar that
+rested before being smoked keeps the URL it had in the humidor. The date prefix is there
+for uniqueness, not as a fact about the entry; read `dateAcquired` / `dateSmoked` for
+that.
+
 ## Layout
 
 ```
@@ -112,11 +145,15 @@ src/
   layouts/Base.astro  shell — head, nav, footer
   pages/
     index.astro       the log, with client-side filter + sort
-    cigars/[slug]     entry detail
+    humidor.astro     what's resting, longest first
+    cigars/[slug]     entry detail, both statuses
     stats.astro       totals, brand tables, rating distribution
   styles/global.css   design tokens shared with the sibling sites
 public/cigars/        entry photos
-scripts/new-entry.js  the `npm run new-entry` prompt
+scripts/
+  new-entry.js        the `npm run new-entry` prompt
+  smoke.js            the `npm run smoke` prompt
+  lib/entry.js        shared prompt helpers + frontmatter rewriting
 ```
 
 Filtering and sorting on the log are plain vanilla JS over the already-rendered cards —
@@ -144,5 +181,6 @@ moves to a custom domain under grackles.co.uk, override with the `SITE_URL` and
 against the Habanos figures (Robusto, 4 7/8" / 124 mm, ring gauge 50, Cuba). It still
 needs its tasting notes and a local copy of the photo.
 
-The other six entries are seed data, written to exercise the layouts and give the stats
+The other six smoked entries and the two humidor ones (Partagás Serie D No. 4, Romeo y
+Julieta Wide Churchill) are seed data, written to exercise the layouts and give the stats
 page something to chew on. Delete them once there are real entries.

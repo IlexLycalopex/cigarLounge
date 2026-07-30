@@ -4,27 +4,45 @@ import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import StarRating from '../../components/StarRating.astro';
 import StrengthChip from '../../components/StrengthChip.astro';
-import { loadCigars, formatDate, parsePrice, photoUrl, url, formatSize } from '../../lib/cigars';
+import {
+  loadSmoked,
+  loadHumidor,
+  formatDate,
+  formatDuration,
+  parsePrice,
+  photoUrl,
+  restingDays,
+  url,
+  formatSize,
+} from '../../lib/cigars';
 
 export const getStaticPaths = (async () => {
-  const cigars = await loadCigars();
-  return cigars.map((cigar, i) => ({
-    params: { slug: cigar.id },
-    props: {
-      cigar,
-      // The log is newest-first, so the *next* index is the older smoke.
-      newer: cigars[i - 1] ?? null,
-      older: cigars[i + 1] ?? null,
-    },
-  }));
+  // Prev/next stays within the list the entry belongs to, so paging through
+  // the log never lands on an unsmoked cigar and vice versa.
+  const lists = [await loadSmoked(), await loadHumidor()];
+  return lists.flatMap((list) =>
+    list.map((cigar, i) => ({
+      params: { slug: cigar.id },
+      props: {
+        cigar,
+        // Neighbours by position in the list you came from, not by date —
+        // the log runs newest-first and the humidor longest-resting-first,
+        // so a date-based "older/newer" reads backwards in one of them.
+        prev: list[i - 1] ?? null,
+        next: list[i + 1] ?? null,
+      },
+    }))
+  );
 }) satisfies GetStaticPaths;
 
-const { cigar, newer, older } = Astro.props;
+const { cigar, prev, next } = Astro.props;
 const d = cigar.data;
 const { Content } = await render(cigar);
 
+const inHumidor = d.status === 'humidor';
 const size = formatSize(d.length, d.ringGauge);
 const price = parsePrice(d.pricePaid);
+const resting = inHumidor ? restingDays(cigar) : null;
 
 // Only fields that are actually present get a slot, so the grid never shows
 // a labelled blank.
@@ -37,21 +55,37 @@ const facts = (
     { label: 'Country', value: d.country },
     { label: 'Bought at', value: d.boughtAt },
     { label: 'Smoked at', value: d.smokedAt },
-    { label: 'Date', value: formatDate(d.dateSmoked) },
+    { label: 'Acquired', value: d.dateAcquired ? formatDate(d.dateAcquired) : null },
+    { label: 'Date smoked', value: d.dateSmoked ? formatDate(d.dateSmoked) : null },
+    { label: 'Resting', value: resting !== null ? formatDuration(resting) : null },
     { label: 'Pairing', value: d.pairing },
     { label: 'Price paid', value: price?.display },
   ] satisfies { label: string; value: string | null | undefined }[]
 ).filter((f): f is { label: string; value: string } => Boolean(f.value));
+
+const description = inHumidor
+  ? `${d.brand} ${d.vitola}, resting in the humidor.`
+  : `${d.brand} ${d.vitola}${d.smokedAt ? `, smoked at ${d.smokedAt}` : ''}.`;
 ---
-<Base title={`${d.name} — Cigar Journey`} description={`${d.brand} ${d.vitola}, smoked at ${d.smokedAt}.`}>
-  <a href={url('/')} class="back-link">← Back to the log</a>
+<Base
+  title={`${d.name} — Cigar Journey`}
+  description={description}
+  section={inHumidor ? 'humidor' : 'log'}
+>
+  <a href={url(inHumidor ? 'humidor/' : '/')} class="back-link">
+    ← Back to the {inHumidor ? 'humidor' : 'log'}
+  </a>
 
   <article class="entry">
     <header class="entry__header">
       <p class="entry__brand">{d.brand}</p>
       <h1 class="entry__name">{d.name}</h1>
       <div class="entry__rating">
-        {d.rating !== undefined ? (
+        {inHumidor ? (
+          <span class="entry__badge">
+            {resting !== null ? `Resting ${formatDuration(resting)}` : 'In the humidor'}
+          </span>
+        ) : d.rating !== undefined ? (
           <StarRating rating={d.rating} size="1.5rem" showValue />
         ) : (
           <span class="entry__unrated">Unrated</span>
@@ -82,18 +116,18 @@ const facts = (
     </div>
   </article>
 
-  {(newer || older) && (
+  {(prev || next) && (
     <nav class="entry-nav" aria-label="Nearby entries">
-      {older ? (
-        <a href={url(`cigars/${older.id}/`)} class="entry-nav__link">
+      {prev ? (
+        <a href={url(`cigars/${prev.id}/`)} class="entry-nav__link">
           <span class="entry-nav__dir">← Previous</span>
-          <span class="entry-nav__name">{older.data.name}</span>
+          <span class="entry-nav__name">{prev.data.name}</span>
         </a>
       ) : <span />}
-      {newer && (
-        <a href={url(`cigars/${newer.id}/`)} class="entry-nav__link entry-nav__link--next">
+      {next && (
+        <a href={url(`cigars/${next.id}/`)} class="entry-nav__link entry-nav__link--next">
           <span class="entry-nav__dir">Next →</span>
-          <span class="entry-nav__name">{newer.data.name}</span>
+          <span class="entry-nav__name">{next.data.name}</span>
         </a>
       )}
     </nav>
@@ -166,6 +200,17 @@ const facts = (
   .entry__fact dd { font-size: 0.95rem; }
 
   .entry__unrated { color: var(--text-faint); font-style: italic; }
+
+  .entry__badge {
+    display: inline-block;
+    padding: 0.25rem 0.7rem;
+    border: 1px solid var(--accent-humidor);
+    border-radius: 999px;
+    color: var(--accent-humidor);
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    letter-spacing: 0.04em;
+  }
 
   .entry__note {
     margin-top: 1.5rem;

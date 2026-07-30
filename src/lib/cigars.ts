@@ -2,13 +2,62 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 
 export type Cigar = CollectionEntry<'cigars'>;
 
-/** All entries, newest smoke first. Ties break on name so the order is stable. */
+/** Every entry, humidor and smoked alike. */
 export async function loadCigars(): Promise<Cigar[]> {
-  const entries = await getCollection('cigars');
+  return getCollection('cigars');
+}
+
+/** The log: smoked cigars, newest first. Ties break on name to stay stable. */
+export async function loadSmoked(): Promise<Cigar[]> {
+  const entries = await getCollection('cigars', (c) => c.data.status === 'smoked');
   return entries.sort((a, b) => {
-    const diff = b.data.dateSmoked.getTime() - a.data.dateSmoked.getTime();
+    const diff = dateSmokedOf(b) - dateSmokedOf(a);
     return diff !== 0 ? diff : a.data.name.localeCompare(b.data.name);
   });
+}
+
+/**
+ * The humidor: unsmoked cigars, longest-resting first — the ones that have
+ * been waiting the longest are the ones you want to see.
+ */
+export async function loadHumidor(): Promise<Cigar[]> {
+  const entries = await getCollection('cigars', (c) => c.data.status === 'humidor');
+  return entries.sort((a, b) => {
+    const diff = acquiredOf(a) - acquiredOf(b);
+    return diff !== 0 ? diff : a.data.name.localeCompare(b.data.name);
+  });
+}
+
+/** The schema guarantees this for smoked entries; 0 is an unreachable fallback. */
+function dateSmokedOf(c: Cigar): number {
+  return c.data.dateSmoked?.getTime() ?? 0;
+}
+
+/** Undated humidor entries sort last (treated as acquired "now"). */
+function acquiredOf(c: Cigar): number {
+  return c.data.dateAcquired?.getTime() ?? Date.now();
+}
+
+/** Whole days a humidor cigar has been resting, or null if the date is unknown. */
+export function restingDays(cigar: Cigar, now = new Date()): number | null {
+  const acquired = cigar.data.dateAcquired;
+  if (!acquired) return null;
+  const days = Math.floor((now.getTime() - acquired.getTime()) / 86_400_000);
+  return Math.max(0, days);
+}
+
+/** "3 years", "5 months", "12 days" — one unit, rounded down. */
+export function formatDuration(days: number): string {
+  const units: [number, string][] = [
+    [365, 'year'],
+    [30, 'month'],
+    [1, 'day'],
+  ];
+  for (const [size, label] of units) {
+    const n = Math.floor(days / size);
+    if (n >= 1) return `${n} ${label}${n === 1 ? '' : 's'}`;
+  }
+  return 'today';
 }
 
 /** Resolve a frontmatter `photo` value — absolute URLs pass through untouched. */
