@@ -1,0 +1,347 @@
+/* Tokens carried over from Listening Party / Reading Log so the three sites
+   read as one family. Don't drift these without changing the siblings too. */
+:root {
+  --bg:           #0b0908;
+  --bg-card:      #141210;
+  --bg-hover:     #1e1a18;
+  --border:       #262220;
+  --text:         #f0ebe3;
+  --text-muted:   #8a8078;
+  --text-faint:   #504840;
+  --accent:       #d4714a;   /* burnt sienna */
+  --accent-mild:   #7fb08a;
+  --accent-medium: #c9a227;
+  --accent-full:   #b1523c;
+  --font:         system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --display:      'Bebas Neue', Impact, sans-serif;
+  --mono:         'SF Mono', 'Fira Code', monospace;
+  --radius:       8px;
+  --radius-lg:    12px;
+  --transition:   0.18s ease;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { background: var(--bg); color: var(--text); font-family: var(--font); scroll-behavior: smooth; }
+body { min-height: 100vh; display: flex; flex-direction: column; }
+
+a { color: inherit; text-decoration: none; }
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+
+img { display: block; max-width: 100%; }
+
+h1, h2, h3 {
+  font-family: var(--display);
+  letter-spacing: 0.04em;
+  line-height: 1.1;
+}
+
+/* Skip to content */
+.skip-to-content {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 9999;
+  padding: 8px 20px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.875rem;
+  border-radius: 0 0 var(--radius) var(--radius);
+}
+.skip-to-content:focus { left: 24px; }
+
+/* ── Layout ─────────────────────────────────────────────────────── */
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 24px;
+  width: 100%;
+}
+
+main { flex: 1; }
+
+/* ── Site nav ───────────────────────────────────────────────────── */
+.site-nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(11,9,8,0.72);
+  -webkit-backdrop-filter: blur(22px);
+  backdrop-filter: blur(22px);
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+.site-nav__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 54px;
+  gap: 12px;
+}
+.site-nav__logo {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 700;
+  font-size: 0.875rem;
+  color: var(--text);
+  white-space: nowrap;
+  flex-shrink: 0;
+  letter-spacing: -0.01em;
+}
+.site-nav__logo svg { color: var(--accent); flex-shrink: 0; }
+.site-nav__logo:hover span { color: var(--accent); }
+.site-nav__logo span { transition: color var(--transition); }
+
+.site-nav__links {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.site-nav__pill {
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--text-muted);
+  transition: color var(--transition), background var(--transition);
+  white-space: nowrap;
+}
+.site-nav__pill:hover { color: var(--text); background: var(--bg-hover); }
+.site-nav__pill.active {
+  color: var(--text);
+  background: var(--bg-hover);
+  border: 1px solid var(--border);
+}
+
+@media (max-width: 640px) {
+  .site-nav__pill { padding: 9px 13px; font-size: 0.82rem; }
+}
+
+@media (max-width: 360px) {
+  .site-nav__logo span { display: none; }
+}
+
+/* ── Footer ─────────────────────────────────────────────────────── */
+.site-footer {
+  border-top: 1px solid var(--border);
+  padding: 32px 0;
+  color: var(--text-faint);
+  font-size: 0.8rem;
+  margin-top: 4rem;
+}
+
+/* ── Page headers ───────────────────────────────────────────────── */
+.page-header {
+  padding: 3rem 0 2rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 2rem;
+}
+
+.page-header h1 {
+  font-size: clamp(2.5rem, 6vw, 5rem);
+  color: var(--text);
+}
+
+.page-header .subtitle {
+  color: var(--text-muted);
+  margin-top: 0.5rem;
+  font-size: 1.1rem;
+}
+
+/* ── Stats strip ────────────────────────────────────────────────── */
+.stats-strip {
+  display: flex;
+  gap: 2rem;
+  flex-wrap: wrap;
+  padding: 1.5rem 0;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 0.5rem;
+}
+
+.stat { display: flex; flex-direction: column; gap: 0.25rem; }
+
+.stat__value {
+  font-size: 2rem;
+  font-family: var(--display);
+  color: var(--accent);
+  line-height: 1;
+}
+
+.stat__label {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+/* ── Cigar grid ─────────────────────────────────────────────────── */
+.cigar-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  /* Photos are optional, so cards in a row differ in height. Sizing each to
+     its own content leaves a ragged edge; stretching leaves dead space inside
+     the photoless cards, which looks worse. */
+  align-items: start;
+  gap: 1.5rem;
+  padding: 2rem 0;
+}
+
+/* ── Strength chip ──────────────────────────────────────────────── */
+.strength {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.72rem;
+  font-family: var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--strength-color, var(--text-faint));
+}
+
+.strength__pips { display: flex; gap: 2px; }
+
+.strength__pip {
+  width: 5px;
+  height: 10px;
+  border-radius: 1px;
+  background: var(--border);
+}
+
+.strength__pip--on { background: var(--strength-color, var(--text-muted)); }
+
+.strength--mild   { --strength-color: var(--accent-mild); }
+.strength--medium { --strength-color: var(--accent-medium); }
+.strength--full   { --strength-color: var(--accent-full); }
+
+/* ── Panels (stats page) ────────────────────────────────────────── */
+.panel-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  padding: 2rem 0;
+}
+
+@media (max-width: 760px) {
+  .panel-grid { grid-template-columns: 1fr; }
+}
+
+.panel {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  min-width: 0;
+}
+
+.panel h2 {
+  font-size: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  margin-bottom: 1rem;
+  font-family: var(--font);
+  font-weight: 700;
+}
+
+.panel__note {
+  font-size: 0.78rem;
+  color: var(--text-faint);
+  margin-top: 0.85rem;
+}
+
+.panel--full { grid-column: 1 / -1; }
+
+/* ── Tables ─────────────────────────────────────────────────────── */
+.table-scroll { overflow-x: auto; }
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.data-table th {
+  text-align: left;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-faint);
+  font-weight: 600;
+  padding: 0 0.6rem 0.5rem 0;
+  white-space: nowrap;
+}
+
+.data-table td {
+  padding: 0.55rem 0.6rem 0.55rem 0;
+  border-top: 1px solid var(--border);
+  vertical-align: middle;
+}
+
+.data-table th:last-child, .data-table td:last-child { padding-right: 0; }
+
+.data-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+
+.data-table tbody tr:hover { background: var(--bg-hover); }
+
+.data-table__brand { font-weight: 600; }
+
+/* ── Rating distribution bars ───────────────────────────────────── */
+.bar-chart { display: flex; flex-direction: column; gap: 0.4rem; }
+
+.bar-row {
+  display: grid;
+  grid-template-columns: 3.2rem 1fr 1.75rem;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.bar-row__label {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.bar-row__track {
+  display: block;
+  background: var(--bg-hover);
+  border-radius: 3px;
+  height: 12px;
+  overflow: hidden;
+}
+
+.bar-row__fill {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  border-radius: 3px;
+  min-width: 0;
+}
+
+.bar-row__count {
+  font-size: 0.8rem;
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Empty states ───────────────────────────────────────────────── */
+.empty-state {
+  padding: 3rem 0;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.empty-state code {
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  color: var(--accent);
+}

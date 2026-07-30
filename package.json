@@ -1,0 +1,26 @@
+{
+  "name": "cigar-lounge",
+  "type": "module",
+  "version": "0.0.1",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro",
+    "check": "astro check",
+    "new-entry": "node scripts/new-entry.js"
+  },
+  "dependencies": {
+    "astro": "^6.4.8",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.10",
+    "@clack/prompts": "^1.7.0",
+    "@types/node": "^26.1.2",
+    "typescript": "^6.0.3"
+  }
+}

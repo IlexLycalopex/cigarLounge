@@ -1,0 +1,139 @@
+---
+import StarRating from './StarRating.astro';
+import StrengthChip from './StrengthChip.astro';
+import { formatDate, photoUrl, url, type Cigar } from '../lib/cigars';
+
+interface Props {
+  cigar: Cigar;
+}
+
+const { cigar } = Astro.props;
+const { name, brand, vitola, wrapper, strength, boughtAt, smokedAt, dateSmoked, rating, photo } =
+  cigar.data;
+
+const spec = [vitola, wrapper].filter(Boolean).join(' · ');
+---
+<article
+  class="cigar-card"
+  data-brand={brand}
+  data-bought-at={boughtAt}
+  data-smoked-at={smokedAt}
+  data-date={dateSmoked.toISOString().slice(0, 10)}
+  data-rating={rating ?? ''}
+  data-name={name}
+>
+  <a href={url(`cigars/${cigar.id}/`)} class="cigar-card__link">
+    {photo && (
+      <div class="cigar-card__photo" data-photo>
+        <img src={photoUrl(photo)} alt={`${name}`} loading="lazy" width="400" height="300" />
+      </div>
+    )}
+
+    <div class="cigar-card__body">
+      <p class="cigar-card__brand">{brand}</p>
+      <h2 class="cigar-card__name">{name}</h2>
+      <p class="cigar-card__spec">{spec}</p>
+
+      <div class="cigar-card__rating">
+        {rating !== undefined ? (
+          <StarRating rating={rating} size="0.95rem" showValue />
+        ) : (
+          <span class="cigar-card__unrated">Unrated</span>
+        )}
+      </div>
+
+      <div class="cigar-card__footer">
+        <time datetime={dateSmoked.toISOString()}>{formatDate(dateSmoked)}</time>
+        {strength && <StrengthChip strength={strength} />}
+      </div>
+    </div>
+  </a>
+</article>
+
+<style>
+  .cigar-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    transition: background var(--transition), border-color var(--transition), transform var(--transition);
+  }
+
+  .cigar-card:hover {
+    background: var(--bg-hover);
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+
+  .cigar-card__link {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  /* Only rendered when a photo exists, so a missing one leaves no gap. */
+  .cigar-card__photo {
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .cigar-card__photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform var(--transition);
+  }
+
+  .cigar-card:hover .cigar-card__photo img { transform: scale(1.03); }
+
+  .cigar-card__body {
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    flex: 1;
+  }
+
+  .cigar-card__brand {
+    font-size: 0.72rem;
+    font-family: var(--mono);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+  }
+
+  .cigar-card__name {
+    font-family: var(--font);
+    font-weight: 700;
+    font-size: 1rem;
+    line-height: 1.3;
+    letter-spacing: normal;
+  }
+
+  .cigar-card__spec {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+  }
+
+  .cigar-card__rating { margin-top: 0.4rem; }
+
+  .cigar-card__unrated {
+    font-size: 0.78rem;
+    color: var(--text-faint);
+    font-style: italic;
+  }
+
+  .cigar-card__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-top: auto;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.75rem;
+    color: var(--text-faint);
+  }
+</style>

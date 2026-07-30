@@ -1,0 +1,73 @@
+---
+import SiteNav from '../components/SiteNav.astro';
+import { url } from '../lib/cigars';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const {
+  title,
+  description = 'A personal cigar journey — what was smoked, where, and how it went.',
+} = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#0b0908" />
+  <link rel="icon" type="image/svg+xml" href={url('favicon.svg')} />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet" />
+  <link rel="canonical" href={Astro.url.href} />
+</head>
+<body>
+  <a href="#main-content" class="skip-to-content">Skip to content</a>
+  <SiteNav currentPath={Astro.url.pathname} />
+  <main class="container" id="main-content">
+    <slot />
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>Jamie Watts — Cigar Journey</p>
+    </div>
+  </footer>
+
+  <script>
+    // Photos can be hotlinked URLs, and hosts go away or start blocking
+    // referers. Drop the whole container rather than leave a broken image —
+    // the layouts already read fine with no photo at all. Capture phase,
+    // because `error` on <img> doesn't bubble.
+    document.addEventListener(
+      'error',
+      (e) => {
+        const img = e.target;
+        if (img instanceof HTMLImageElement) img.closest('[data-photo]')?.remove();
+      },
+      true
+    );
+
+    // An image can finish failing before that listener is attached, so sweep
+    // for already-broken ones too. A loaded image has naturalWidth > 0.
+    function sweep() {
+      for (const img of document.querySelectorAll<HTMLImageElement>('[data-photo] img')) {
+        if (img.complete && img.naturalWidth === 0) img.closest('[data-photo]')?.remove();
+      }
+    }
+    sweep();
+    window.addEventListener('load', sweep);
+  </script>
+</body>
+</html>
+
+<style is:global>
+  @import '../styles/global.css';
+</style>
