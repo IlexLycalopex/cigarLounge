@@ -189,7 +189,10 @@ so `length` / `ringGauge` / `country` are entered by hand.
 `.github/workflows/deploy.yml` builds and publishes to GitHub Pages on every push to
 `main`. It type-checks first, so a broken entry stops the deploy rather than shipping.
 
-One-time setup: **Settings → Pages → Source → GitHub Actions**.
+The workflow passes `enablement: true` to `actions/configure-pages`, so it switches Pages
+on itself the first time it runs — no manual **Settings → Pages** step. If that ever
+fails (it needs permission to enable Pages on the repo), set **Settings → Pages → Source
+→ GitHub Actions** by hand and re-run the workflow.
 
 `astro.config.mjs` sets `base: '/cigarLounge'` to match the repo name. If the site ever
 moves to a custom domain under grackles.co.uk, override with the `SITE_URL` and
