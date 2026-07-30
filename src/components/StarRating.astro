@@ -1,15 +1,17 @@
 ---
 /**
- * 0–5 star rating, half-star capable. Two identical rows of SVG stars — a
- * muted one underneath and a filled one clipped to `rating / 5` — so any
- * fractional value renders correctly without needing a half-star glyph.
+ * 0–5 rating, half-step capable, drawn as foil diamonds — the mark the
+ * Oxblood Foil design uses for its rating control (◆ ◆ ◆ ◆ ◇).
+ *
+ * Two identical rows, a dim one underneath and a foil one clipped to
+ * `rating / 5`, so any fractional value renders without a half-diamond glyph.
  * Used on the log, the entry detail page and the stats tables.
  */
 interface Props {
   rating: number;
-  /** Star height, as a CSS length. */
+  /** Diamond height, as a CSS length. */
   size?: string;
-  /** Print the numeric value next to the stars. */
+  /** Print the numeric value next to the diamonds. */
   showValue?: boolean;
   class?: string;
 }
@@ -21,26 +23,25 @@ const pct = (clamped / 5) * 100;
 // 3 → "3", 3.5 → "3.5"
 const label = Number.isInteger(clamped) ? `${clamped}` : clamped.toFixed(1);
 
-const star =
-  'M10 1.5l2.6 5.27 5.82.85-4.21 4.1.99 5.78L10 14.77l-5.2 2.73.99-5.78-4.21-4.1 5.82-.85z';
+const diamond = 'M10 1.2 18.8 10 10 18.8 1.2 10Z';
 ---
 <span
   class:list={['stars', className]}
   style={`--star-size: ${size}`}
   role="img"
-  aria-label={`${label} out of 5 stars`}
+  aria-label={`${label} out of 5`}
 >
   {/* The clip is measured against this box, so it must wrap the rows only. */}
   <span class="stars__layers" aria-hidden="true">
     <span class="stars__row">
       {Array.from({ length: 5 }, () => (
-        <svg class="stars__star" viewBox="0 0 20 20" fill="currentColor"><path d={star} /></svg>
+        <svg class="stars__star" viewBox="0 0 20 20" fill="currentColor"><path d={diamond} /></svg>
       ))}
     </span>
     <span class="stars__clip" style={`width: ${pct}%`}>
       <span class="stars__row stars__row--filled">
         {Array.from({ length: 5 }, () => (
-          <svg class="stars__star" viewBox="0 0 20 20" fill="currentColor"><path d={star} /></svg>
+          <svg class="stars__star" viewBox="0 0 20 20" fill="currentColor"><path d={diamond} /></svg>
         ))}
       </span>
     </span>
@@ -63,7 +64,7 @@ const star =
 
   .stars__row {
     display: flex;
-    gap: calc(var(--star-size) * 0.12);
+    gap: calc(var(--star-size) * 0.28);
     width: max-content;
   }
 
@@ -71,7 +72,8 @@ const star =
     width: var(--star-size);
     height: var(--star-size);
     flex: none;
-    color: var(--text-faint);
+    /* The design's unfilled diamond. */
+    color: #6e4a2a;
   }
 
   .stars__clip {
@@ -82,12 +84,13 @@ const star =
     overflow: hidden;
   }
 
-  .stars__row--filled .stars__star { color: var(--accent); }
+  .stars__row--filled .stars__star { color: var(--foil); }
 
   .stars__value {
-    margin-left: calc(var(--star-size) * 0.45);
-    font-size: calc(var(--star-size) * 0.85);
-    color: var(--text-muted);
-    font-variant-numeric: tabular-nums;
+    margin-left: calc(var(--star-size) * 0.6);
+    font-family: var(--numeral);
+    font-size: calc(var(--star-size) * 1.35);
+    line-height: 0.8;
+    color: var(--foil-light);
   }
 </style>

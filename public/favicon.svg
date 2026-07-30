@@ -1,7 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="7" fill="#0b0908"/>
-  <rect x="4" y="17" width="17" height="7" rx="3.5" fill="#f0ebe3"/>
-  <rect x="17" y="17" width="4" height="7" fill="#d4714a"/>
-  <rect x="21" y="17" width="7" height="7" rx="3.5" fill="#8a8078"/>
-  <path d="M24 12c0-2.6-3-2.6-3-5.2" stroke="#d4714a" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <defs>
+    <linearGradient id="foil" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f6e6c2"/>
+      <stop offset="1" stop-color="#c8933f"/>
+    </linearGradient>
+  </defs>
+  <rect width="32" height="32" rx="7" fill="#3c1216"/>
+  <path d="M16 5.5 26.5 16 16 26.5 5.5 16Z" fill="none" stroke="url(#foil)" stroke-width="1.6"/>
+  <path d="M16 10.5 21.5 16 16 21.5 10.5 16Z" fill="url(#foil)"/>
 </svg>

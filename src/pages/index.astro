@@ -17,7 +17,8 @@ const lastSmoked = cigars[0]?.data.dateSmoked;
 ---
 <Base title="Cigar Journey">
   <header class="page-header">
-    <h1>Cigar Journey</h1>
+    <p class="eyebrow">◈ Smoke Journal</p>
+    <h1 class="foil">Cigar Journey</h1>
     <p class="subtitle">Everything smoked, rated and remembered.</p>
   </header>
 
@@ -70,7 +71,6 @@ const lastSmoked = cigars[0]?.data.dateSmoked;
 </Base>
 
 <style>
-  .stat--link { transition: color var(--transition); }
-  .stat--link:hover .stat__label { color: var(--accent); }
-  .empty-state a { color: var(--accent); text-decoration: underline; }
+  .stat--link .stat__value { transition: color var(--transition); }
+  .stat--link:hover .stat__value { color: var(--foil); }
 </style>

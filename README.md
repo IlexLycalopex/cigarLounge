@@ -3,9 +3,14 @@
 A personal cigar log — one markdown file per cigar, version-controlled, built to a
 static site with [Astro](https://astro.build) and deployed to GitHub Pages.
 
-Same family as [listening-party](https://github.com/IlexLycalopex/listening-party) and
-[readinglist](https://github.com/IlexLycalopex/readinglist), and it reuses their design
-tokens so the three sites look like siblings.
+Styled with **Oxblood Foil** — deep oxblood grounds, gold foil for anything that carries
+value, Space Mono micro-labels doing the signposting. Ported from the Claude Design
+project of the same name.
+
+Note that this deliberately *breaks* the shared look with
+[listening-party](https://github.com/IlexLycalopex/listening-party) and
+[readinglist](https://github.com/IlexLycalopex/readinglist), which still use the
+burnt-sienna token set the site launched with.
 
 Live at <https://ilexlycalopex.github.io/cigarLounge/>.
 
@@ -168,7 +173,7 @@ src/
     humidor.astro     what's resting, longest first
     cigars/[slug]     entry detail, both statuses
     stats.astro       totals, brand tables, rating distribution
-  styles/global.css   design tokens shared with the sibling sites
+  styles/global.css   Oxblood Foil tokens and shared component styles
 public/cigars/        entry photos
 scripts/
   new-entry.js        the `npm run new-entry` prompt

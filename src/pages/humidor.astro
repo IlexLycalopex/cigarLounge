@@ -27,7 +27,8 @@ const oldest = humidor[0] ? restingDays(humidor[0]) : null;
   description="Cigars waiting to be smoked."
 >
   <header class="page-header">
-    <h1>Humidor</h1>
+    <p class="eyebrow">◈ The Collection</p>
+    <h1 class="foil">Humidor</h1>
     <p class="subtitle">Waiting their turn.</p>
   </header>
 
@@ -80,6 +81,5 @@ const oldest = humidor[0] ? restingDays(humidor[0]) : null;
 
 <style>
   .humidor__hint { padding-bottom: 2rem; }
-  .humidor__hint code { font-family: var(--mono); color: var(--accent); }
-  .empty-state code { font-family: var(--mono); }
+  .humidor__hint code { font-family: var(--mono); color: var(--foil); }
 </style>

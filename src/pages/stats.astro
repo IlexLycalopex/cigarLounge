@@ -42,10 +42,14 @@ const distribution = ratingDistribution(cigars);
 const peak = Math.max(1, ...distribution.map((d) => d.count));
 
 const best = [...ratedCigars].sort((a, b) => b.data.rating! - a.data.rating!)[0];
+
+// The eyebrow reports the span the log actually covers, not today's date.
+const year = cigars[0]?.data.dateSmoked?.getFullYear() ?? new Date().getFullYear();
 ---
 <Base title="Stats — Cigar Journey" description="Totals, averages and brand rankings from the cigar log.">
   <header class="page-header">
-    <h1>Stats</h1>
+    <p class="eyebrow">{year} · Year in smoke</p>
+    <h1 class="foil">Stats</h1>
     <p class="subtitle">The numbers behind the log.</p>
   </header>
 
@@ -113,7 +117,7 @@ const best = [...ratedCigars].sort((a, b) => b.data.rating! - a.data.rating!)[0]
       )}
 
       <div class="panel-grid">
-        <section class="panel">
+        <section class="panel panel--featured">
           <h2>Top brands by count</h2>
           <div class="table-scroll">
             <table class="data-table">
@@ -181,7 +185,7 @@ const best = [...ratedCigars].sort((a, b) => b.data.rating! - a.data.rating!)[0]
           <div class="bar-chart">
             {distribution.map((d) => (
               <div class="bar-row">
-                <span class="bar-row__label">{Number.isInteger(d.rating) ? d.rating : d.rating.toFixed(1)} ★</span>
+                <span class="bar-row__label">{Number.isInteger(d.rating) ? d.rating : d.rating.toFixed(1)} ◆</span>
                 <span class="bar-row__track">
                   <span class="bar-row__fill" style={`width: ${(d.count / peak) * 100}%`}></span>
                 </span>
@@ -196,8 +200,13 @@ const best = [...ratedCigars].sort((a, b) => b.data.rating! - a.data.rating!)[0]
         <section class="panel panel--highlight">
           <h2>Highest rated</h2>
           <a href={url(`cigars/${best.id}/`)} class="highlight">
-            <span class="highlight__name">{best.data.brand} {best.data.name}</span>
-            <StarRating rating={best.data.rating!} size="1.1rem" showValue />
+            <span class="highlight__text">
+              <span class="highlight__brand">{best.data.brand}</span>
+              <span class="highlight__name">{best.data.name}</span>
+            </span>
+            <span class="score">
+              <span class="score__value">{best.data.rating}</span>
+            </span>
           </a>
         </section>
       )}
@@ -206,23 +215,42 @@ const best = [...ratedCigars].sort((a, b) => b.data.rating! - a.data.rating!)[0]
 </Base>
 
 <style>
-  .panel--highlight { margin-bottom: 2rem; }
-
-  .unrated { color: var(--text-faint); }
-
-  .stat--link { transition: color var(--transition); }
-  .stat--link:hover .stat__label { color: var(--accent); }
+  .panel--highlight { margin-bottom: 2.5rem; }
 
   .highlight {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem;
-    flex-wrap: wrap;
+    gap: 1.25rem;
+  }
+
+  .highlight__text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    min-width: 0;
+  }
+
+  .highlight__brand {
+    font-size: 0.62rem;
+    font-weight: 300;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: #b98a54;
+  }
+
+  .highlight__name {
+    font-family: var(--display);
+    font-size: 1.45rem;
+    line-height: 1.15;
+    color: var(--text);
     transition: color var(--transition);
   }
 
-  .highlight__name { font-size: 1.1rem; font-weight: 700; }
+  .highlight:hover .highlight__name { color: var(--foil); }
 
-  .highlight:hover .highlight__name { color: var(--accent); }
+  .unrated { color: var(--gold-dim); }
+
+  .stat--link .stat__value { transition: color var(--transition); }
+  .stat--link:hover .stat__value { color: var(--foil); }
 </style>
