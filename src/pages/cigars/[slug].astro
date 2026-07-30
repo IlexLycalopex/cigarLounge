@@ -58,6 +58,7 @@ const facts = (
     { label: 'Acquired', value: d.dateAcquired ? formatDate(d.dateAcquired) : null },
     { label: 'Date smoked', value: d.dateSmoked ? formatDate(d.dateSmoked) : null },
     { label: 'Resting', value: resting !== null ? formatDuration(resting) : null },
+    { label: 'In humidor', value: inHumidor && d.quantity > 1 ? `${d.quantity} cigars` : null },
     { label: 'Pairing', value: d.pairing },
     { label: 'Price paid', value: price?.display },
   ] satisfies { label: string; value: string | null | undefined }[]

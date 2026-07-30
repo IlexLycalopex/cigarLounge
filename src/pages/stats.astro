@@ -10,6 +10,7 @@ import {
   rated,
   mean,
   formatGBP,
+  totalCigars,
   url,
 } from '../lib/cigars';
 
@@ -18,6 +19,7 @@ import {
 const cigars = await loadSmoked();
 const humidor = await loadHumidor();
 const humidorSpend = spendSummary(humidor);
+const humidorSticks = totalCigars(humidor);
 
 const ratedCigars = rated(cigars);
 const averageRating = mean(ratedCigars.map((c) => c.data.rating!));
@@ -68,9 +70,9 @@ const best = [...ratedCigars].sort((a, b) => b.data.rating! - a.data.rating!)[0]
           <span class="stat__value">{brands.length}</span>
           <span class="stat__label">Brands tried</span>
         </div>
-        {humidor.length > 0 && (
+        {humidorSticks > 0 && (
           <a class="stat stat--link" href={url('humidor/')}>
-            <span class="stat__value">{humidor.length}</span>
+            <span class="stat__value">{humidorSticks}</span>
             <span class="stat__label">In the humidor</span>
           </a>
         )}
@@ -90,9 +92,11 @@ const best = [...ratedCigars].sort((a, b) => b.data.rating! - a.data.rating!)[0]
 
       {(spend.counted < cigars.length || spend.approximate || ratedCigars.length < cigars.length) && (
         <p class="panel__note">
-          {ratedCigars.length < cigars.length && (
+          {ratedCigars.length === 0 ? (
+            <>Nothing rated yet, so there are no averages to show. </>
+          ) : ratedCigars.length < cigars.length ? (
             <>Averages cover the {ratedCigars.length} of {cigars.length} entries with a rating. </>
-          )}
+          ) : null}
           {spend.counted > 0 && spend.counted < cigars.length && (
             <>Spend covers the {spend.counted} with a price recorded. </>
           )}
@@ -103,7 +107,7 @@ const best = [...ratedCigars].sort((a, b) => b.data.rating! - a.data.rating!)[0]
       {humidorSpend.counted > 0 && (
         <p class="panel__note">
           A further {humidorSpend.approximate ? '~' : ''}{formatGBP(humidorSpend.total)} is tied up
-          in the {humidor.length} {humidor.length === 1 ? 'cigar' : 'cigars'} still resting in the
+          in the {humidorSticks} {humidorSticks === 1 ? 'cigar' : 'cigars'} still resting in the
           humidor — not counted above.
         </p>
       )}

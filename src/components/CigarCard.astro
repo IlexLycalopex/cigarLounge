@@ -17,6 +17,7 @@ interface Props {
 const { cigar } = Astro.props;
 const {
   status,
+  quantity,
   name,
   brand,
   vitola,
@@ -56,7 +57,10 @@ const resting = inHumidor ? restingDays(cigar) : null;
 
     <div class="cigar-card__body">
       <p class="cigar-card__brand">{brand}</p>
-      <h2 class="cigar-card__name">{name}</h2>
+      <h2 class="cigar-card__name">
+        {name}
+        {inHumidor && quantity > 1 && <span class="cigar-card__qty">×{quantity}</span>}
+      </h2>
       <p class="cigar-card__spec">{spec}</p>
 
       <div class="cigar-card__rating">
@@ -155,6 +159,19 @@ const resting = inHumidor ? restingDays(cigar) : null;
     font-size: 0.78rem;
     color: var(--text-faint);
     font-style: italic;
+  }
+
+  .cigar-card__qty {
+    display: inline-block;
+    margin-left: 0.35rem;
+    padding: 0.05rem 0.4rem;
+    border: 1px solid var(--accent-humidor);
+    border-radius: 999px;
+    color: var(--accent-humidor);
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    font-weight: 400;
+    vertical-align: middle;
   }
 
   .cigar-card__resting {

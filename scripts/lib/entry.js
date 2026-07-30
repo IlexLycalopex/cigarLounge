@@ -135,9 +135,32 @@ export function insertAfter(lines, afterKeys, line) {
   return out;
 }
 
+/** Read `quantity`, defaulting to 1 when absent or unparseable. */
+export function readQuantity(frontmatter) {
+  const raw = readField(frontmatter, 'quantity');
+  const n = Number(raw);
+  return Number.isInteger(n) && n > 0 ? n : 1;
+}
+
+/**
+ * Set an entry's `quantity`, replacing the existing line or inserting one.
+ * Used to decrement stock when one is taken from a multi-cigar entry.
+ */
+export function setQuantity(source, quantity) {
+  const parts = splitFrontmatter(source);
+  if (!parts) throw new Error('No frontmatter found.');
+
+  let lines = removeField(parts.frontmatter.split('\n'), 'quantity');
+  lines = insertAfter(lines, ['status'], `quantity: ${quantity}`);
+  return `---\n${lines.join('\n')}\n---\n\n${parts.body.replace(/^\n+/, '')}`;
+}
+
 /**
  * Turn a humidor entry's file contents into a smoked one. Pure — takes the
  * source text, returns the new source text.
+ *
+ * Also used to split one cigar off a multi-cigar humidor entry: the result is
+ * a standalone smoked record, and the caller decrements the original's stock.
  */
 export function applySmoke(source, { dateSmoked, smokedAt, rating, pairing, note }) {
   const parts = splitFrontmatter(source);
@@ -146,8 +169,10 @@ export function applySmoke(source, { dateSmoked, smokedAt, rating, pairing, note
   let lines = parts.frontmatter.split('\n');
 
   // Drop the humidor marker and anything we're about to rewrite, so re-running
-  // against a part-edited file can't leave duplicate keys.
+  // against a part-edited file can't leave duplicate keys. `quantity` goes too:
+  // a smoked entry always stands for exactly one cigar.
   lines = removeField(lines, 'status');
+  lines = removeField(lines, 'quantity');
   for (const key of ['dateSmoked', 'smokedAt', 'rating', 'pairing']) {
     lines = removeField(lines, key);
   }

@@ -8,11 +8,16 @@ import {
   restingDays,
   formatDuration,
   formatGBP,
+  totalCigars,
 } from '../lib/cigars';
 
 const humidor = await loadHumidor();
 const brands = facetValues(humidor, 'brand');
 const spend = spendSummary(humidor);
+
+// Entries can stand for several cigars, so the headline count is sticks, not
+// rows — and we say so when the two differ.
+const sticks = totalCigars(humidor);
 
 // Longest-resting first, so the head of the list is the oldest.
 const oldest = humidor[0] ? restingDays(humidor[0]) : null;
@@ -35,9 +40,15 @@ const oldest = humidor[0] ? restingDays(humidor[0]) : null;
     <>
       <div class="stats-strip">
         <div class="stat">
-          <span class="stat__value">{humidor.length}</span>
+          <span class="stat__value">{sticks}</span>
           <span class="stat__label">Resting</span>
         </div>
+        {sticks !== humidor.length && (
+          <div class="stat">
+            <span class="stat__value">{humidor.length}</span>
+            <span class="stat__label">{humidor.length === 1 ? 'Entry' : 'Entries'}</span>
+          </div>
+        )}
         <div class="stat">
           <span class="stat__value">{brands.length}</span>
           <span class="stat__label">Brands</span>

@@ -36,16 +36,32 @@ npm run new-entry   # → "One for the humidor" adds to the collection
 npm run smoke       # picks from the humidor and moves it into the log
 ```
 
-`npm run smoke` rewrites the entry **in place** — same file, same URL. It flips `status`
-to `smoked`, adds `dateSmoked` and whatever else you give it, and swaps the
-`Not smoked yet.` body for the tasting-notes placeholder (anything you've already written
-there is left alone). The cigar keeps one record from purchase to ash, and git shows the
-whole journey as edits to a single file.
+### Quantities
+
+A humidor entry can stand for several cigars — buying a box is one entry with
+`quantity: 5`, not five near-identical files. `npm run new-entry` asks how many.
+
+`npm run smoke` handles both cases:
+
+- **More than one left** — the smoke is split off into its own new entry (so it carries
+  its own date, rating and notes) and the humidor entry drops to `quantity: 4`. The new
+  record inherits the spec, `boughtAt`, `dateAcquired` and unit price, so you can still
+  see how long it rested.
+- **The last one** — the entry is rewritten **in place**: same file, same URL. It flips
+  `status` to `smoked`, adds `dateSmoked` and whatever else you give it, and swaps the
+  `Not smoked yet.` body for the tasting-notes placeholder (anything you've already
+  written there is left alone). That cigar keeps one record from purchase to ash, and git
+  shows the whole journey as edits to a single file.
+
+`quantity` is only valid on humidor entries — a smoked record is always exactly one
+cigar, because each smoke has its own rating. The build rejects `quantity > 1` on a
+smoked entry.
 
 The **Log** page shows smoked cigars; the **Humidor** page shows what's resting, longest
-first, with how long each has been in there. Stats describe smoked cigars only — the
-humidor gets a count and its own "tied up" spend, kept out of the totals so buying
-something doesn't inflate what you've actually smoked.
+first, with how long each has been in there. Humidor counts are cigars, not entries, so a
+box of five reads as five. Stats describe smoked cigars only — the humidor gets a count
+and its own "tied up" spend, kept out of the totals so buying something doesn't inflate
+what you've actually smoked.
 
 ## Adding a cigar
 
@@ -64,6 +80,7 @@ Writing the file by hand works just as well. The frontmatter schema lives in
 ```yaml
 ---
 status: smoked                        # smoked (default) | humidor
+quantity: 1                           # humidor only — how many you have
 name: "Epicure No. 2"                 # required
 brand: "Hoyo de Monterrey"            # required
 vitola: "Robusto"                     # required
@@ -107,6 +124,9 @@ only appears once at least one entry uses that field.
 `"£32.50"`. A bare number (`42`) works too. The stats page reads a figure out where it
 can and marks totals with `~` when any of them was a band rather than an exact price, so
 an estimate never masquerades as a total.
+
+It's the price **per cigar**, not the price of the box — a humidor entry with
+`quantity: 5` and `pricePaid: "£38"` counts as £190 tied up.
 
 ### Ratings
 
@@ -175,12 +195,11 @@ One-time setup: **Settings → Pages → Source → GitHub Actions**.
 moves to a custom domain under grackles.co.uk, override with the `SITE_URL` and
 `BASE_PATH` environment variables rather than editing the config.
 
-## Sample content
+## Content
 
-`2026-02-07-hoyo-de-monterrey-epicure-no-2.md` is a real entry — its specs were checked
+There's one entry: `2026-02-07-hoyo-de-monterrey-epicure-no-2.md`. Its specs were checked
 against the Habanos figures (Robusto, 4 7/8" / 124 mm, ring gauge 50, Cuba). It still
-needs its tasting notes and a local copy of the photo.
+needs its tasting notes, a rating, and a local copy of the photo — cgarsltd.co.uk blocks
+hotlinking, so the URL is left as a comment in the file rather than a broken image.
 
-The other six smoked entries and the two humidor ones (Partagás Serie D No. 4, Romeo y
-Julieta Wide Churchill) are seed data, written to exercise the layouts and give the stats
-page something to chew on. Delete them once there are real entries.
+The humidor is empty. `npm run new-entry` → *One for the humidor* fills it.

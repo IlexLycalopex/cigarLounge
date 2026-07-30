@@ -14,12 +14,16 @@ import {
   ROOT,
   CONTENT_DIR,
   guard,
+  slugify,
   todayISO,
   dateValidator,
   ratingOptions,
   splitFrontmatter,
   readField,
+  readQuantity,
+  setQuantity,
   applySmoke,
+  uniqueFilename,
 } from './lib/entry.js';
 
 async function loadHumidorEntries() {
@@ -45,6 +49,7 @@ async function loadHumidorEntries() {
       name: readField(parts.frontmatter, 'name') ?? filename,
       brand: readField(parts.frontmatter, 'brand') ?? '',
       dateAcquired: readField(parts.frontmatter, 'dateAcquired'),
+      quantity: readQuantity(parts.frontmatter),
     });
   }
 
@@ -67,7 +72,7 @@ async function main() {
       message: 'Which one?',
       options: humidor.map((entry) => ({
         value: entry.filename,
-        label: `${entry.brand} ${entry.name}`.trim(),
+        label: `${entry.brand} ${entry.name}`.trim() + (entry.quantity > 1 ? ` ×${entry.quantity}` : ''),
         hint: entry.dateAcquired ? `acquired ${entry.dateAcquired}` : undefined,
       })),
     })
@@ -103,16 +108,32 @@ async function main() {
     })
   ).trim();
 
-  const output = applySmoke(entry.source, {
+  const smokedEntry = applySmoke(entry.source, {
     dateSmoked,
     smokedAt,
     rating,
     pairing,
     note: noteText,
   });
-  await writeFile(entry.filepath, output, 'utf8');
 
-  note(path.relative(ROOT, entry.filepath), 'Moved to the log');
+  if (entry.quantity > 1) {
+    // Stock left over: the smoke becomes its own record so it can carry its
+    // own rating and notes, and the humidor entry just loses one.
+    const filename = await uniqueFilename(CONTENT_DIR, dateSmoked, slugify(entry.name));
+    const filepath = path.join(CONTENT_DIR, filename);
+    await writeFile(filepath, smokedEntry, 'utf8');
+    await writeFile(entry.filepath, setQuantity(entry.source, entry.quantity - 1), 'utf8');
+
+    note(path.relative(ROOT, filepath), 'Logged');
+    log.info(
+      `${entry.quantity - 1} left in the humidor (${path.relative(ROOT, entry.filepath)}).`
+    );
+  } else {
+    // Last one: convert the entry in place, keeping its file and URL.
+    await writeFile(entry.filepath, smokedEntry, 'utf8');
+    note(path.relative(ROOT, entry.filepath), 'Moved to the log');
+  }
+
   outro('Now open it and write the tasting notes.');
 }
 

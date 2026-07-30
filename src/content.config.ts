@@ -15,6 +15,11 @@ const cigars = defineCollection({
       // Defaults to 'smoked' so entries written before this existed still load.
       status: z.enum(['humidor', 'smoked']).default('smoked'),
 
+      // How many of this cigar are in the humidor. Buying a box or a handful
+      // is one entry with a count, not N near-identical files. Always 1 for a
+      // smoked entry — each smoke is its own record, with its own rating.
+      quantity: z.number().int().positive().default(1),
+
       name: z.string(),
       brand: z.string(),
       vitola: z.string(),
@@ -65,6 +70,13 @@ const cigars = defineCollection({
           code: 'custom',
           path: ['status'],
           message: 'This entry has a dateSmoked — set status: smoked.',
+        });
+      }
+      if (data.status === 'smoked' && data.quantity > 1) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['quantity'],
+          message: 'A smoked entry records one cigar — keep the rest in a humidor entry.',
         });
       }
       if (data.dateAcquired && data.dateSmoked && data.dateAcquired > data.dateSmoked) {

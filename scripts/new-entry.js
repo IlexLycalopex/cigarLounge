@@ -40,6 +40,24 @@ async function main() {
   );
   const forHumidor = status === 'humidor';
 
+  // Boxes and handfuls are one entry with a count — `npm run smoke` splits
+  // them off one at a time.
+  const quantity = forHumidor
+    ? guard(
+        await text({
+          message: 'How many?',
+          placeholder: '1',
+          defaultValue: '1',
+          validate: (value) => {
+            if (!value || !value.trim()) return; // defaultValue kicks in
+            if (!/^\d+$/.test(value.trim()) || Number(value) < 1) {
+              return 'Enter a whole number of 1 or more.';
+            }
+          },
+        })
+      ).trim()
+    : '1';
+
   const name = guard(
     await text({
       message: 'Cigar name',
@@ -162,6 +180,7 @@ async function main() {
 
   const lines = ['---'];
   if (forHumidor) lines.push('status: humidor');
+  if (Number(quantity) > 1) lines.push(`quantity: ${Number(quantity)}`);
   lines.push(
     `name: ${yamlString(name)}`,
     `brand: ${yamlString(brand)}`,
@@ -200,7 +219,7 @@ async function main() {
   }
   outro(
     forHumidor
-      ? 'In the humidor. Run `npm run smoke` when you light it.'
+      ? `In the humidor. Run \`npm run smoke\` when you light ${Number(quantity) > 1 ? 'one' : 'it'}.`
       : 'Now open it and write the tasting notes.'
   );
 }

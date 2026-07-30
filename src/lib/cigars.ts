@@ -121,18 +121,37 @@ export interface SpendSummary {
   approximate: boolean;
 }
 
+/**
+ * `pricePaid` is per cigar, so spend multiplies by quantity — a no-op for
+ * smoked entries, which are always 1. `counted` is entries with a readable
+ * price; `average` is the mean unit price, not the mean per entry.
+ */
 export function spendSummary(cigars: Cigar[]): SpendSummary {
-  const parsed = cigars
-    .map((c) => parsePrice(c.data.pricePaid))
-    .filter((p): p is ParsedPrice => p !== null && p.value !== null);
+  const priced = cigars
+    .map((c) => ({ price: parsePrice(c.data.pricePaid), quantity: quantityOf(c) }))
+    .filter(
+      (p): p is { price: ParsedPrice; quantity: number } =>
+        p.price !== null && p.price.value !== null
+    );
 
-  const total = parsed.reduce((sum, p) => sum + (p.value ?? 0), 0);
+  const total = priced.reduce((sum, p) => sum + (p.price.value ?? 0) * p.quantity, 0);
+  const units = priced.reduce((sum, p) => sum + p.quantity, 0);
   return {
     total,
-    average: parsed.length ? total / parsed.length : 0,
-    counted: parsed.length,
-    approximate: parsed.some((p) => p.approximate),
+    average: units ? total / units : 0,
+    counted: priced.length,
+    approximate: priced.some((p) => p.price.approximate),
   };
+}
+
+/** How many cigars this entry stands for. Absent means one. */
+export function quantityOf(cigar: Cigar): number {
+  return cigar.data.quantity ?? 1;
+}
+
+/** Total cigars across entries, counting quantities. */
+export function totalCigars(cigars: Cigar[]): number {
+  return cigars.reduce((sum, c) => sum + quantityOf(c), 0);
 }
 
 /** Entries carrying a rating. Unrated ones are excluded from every average. */
